@@ -11,6 +11,7 @@ def extract(CSV_PATH):
 def transform(df):
     df = df.dropna(subset=["email", "amount"])
     df["email"] = df["email"].str.strip().str.lower()
+    df["amount"] = df["amount"].astype(str).str.replace(",", ".", regex=False)
     df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
     df = df.dropna(subset=["amount"])
     df = df[df["amount"] > 0]
@@ -38,9 +39,14 @@ def load(df):
                 cursor.execute(statement)
 
         dati = list(df[["email", "amount"]].itertuples(index=False, name=None))
-        query = "INSERT INTO orders (email, amount) VALUES (%s, %s)"
+        query = """
+            INSERT INTO orders (email, amount)
+            VALUES (%s, %s)
+            ON DUPLICATE KEY UPDATE amount = VALUES(amount)
+        """
         cursor.executemany(query, dati)
         conn.commit()
+        print(f"Inserite/aggiornate {len(df)} righe in MySQL!")
         print(f"Inserite {len(df_pulito)} righe in MySQL!")
 
     except mysql.connector.Error as err:

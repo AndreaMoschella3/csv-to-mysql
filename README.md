@@ -14,7 +14,7 @@ Progetto Python che implementa una semplice pipeline **ETL** (**E**xtract, **T**
 - **Load (`load`)**:
   - legge le credenziali dal file `.env`;
   - crea automaticamente il database e la tabella `orders` eseguendo `schemes.sql`;
-  - inserisce i dati puliti tramite query parametrizzata (`executemany`) con gestione degli errori (`try / except / finally`) e `rollback` in caso di problemi.
+  - inserisce o aggiorna i dati puliti tramite query parametrizzata (`INSERT ... ON DUPLICATE KEY UPDATE`) per garantire l'idempotenza, con gestione degli errori (`try / except / finally`) e `rollback` in caso di problemi.
 
 ## Struttura del progetto
 
@@ -55,7 +55,6 @@ CSV_to_mysql/
    DB_HOST=localhost
    DB_USER=root
    DB_PASSWORD=
-   DB_NAME=csv_to_mysql_db
    ```
 
 5. **Avvia MySQL** (es. da XAMPP Control Panel) ed **esegui lo script**:
